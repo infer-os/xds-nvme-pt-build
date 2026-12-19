@@ -1,0 +1,3 @@
+[submodule "xds-nvme-pt"]
+	path = xds-nvme-pt
+	url = https://github.com/infer-os/XDS_nvme_pt.git

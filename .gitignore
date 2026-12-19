@@ -1,0 +1,6 @@
+/work/
+/ko/
+/ko_test/
+/packages/*/*.rpm
+/packages/*/*.deb
+*.swp

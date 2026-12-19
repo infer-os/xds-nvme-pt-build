@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "xds": {
+    "path": "xds-nvme-pt",
+    "url": "https://github.com/infer-os/XDS_nvme_pt.git",
+    "commit": "31e45a449c2b1032a6b8400baa8b641a2f6a395f"
+  },
+  "targets": [
+    {
+      "id": "oe-24.03-sp4-159",
+      "distro": "openEuler 24.03 LTS SP4",
+      "kernel_release": "6.6.0-159.4.3.154.oe2403sp4.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/6.6.0-159.4.3.154.oe2403sp4.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-24.03-sp4-159/kernel-devel-6.6.0-159.4.3.154.oe2403sp4.aarch64.rpm",
+          "format": "rpm",
+          "size": 15950473,
+          "sha256": "f5f876eb906806480adfeed5e1b1d4ffba251e1db1664e404b635ffccda7cc19",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-24.03-LTS-SP4/everything/aarch64/Packages/kernel-devel-6.6.0-159.4.3.154.oe2403sp4.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-24.03-sp1-72",
+      "distro": "openEuler 24.03 LTS SP1",
+      "kernel_release": "6.6.0-72.0.0.76.oe2403sp1.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/6.6.0-72.0.0.76.oe2403sp1.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-24.03-sp1-72/kernel-devel-6.6.0-72.0.0.76.oe2403sp1.aarch64.rpm",
+          "format": "rpm",
+          "size": 15606277,
+          "sha256": "4f0fd2b61a0ae1f1600d2f6049d4a5668bd2cbaa71635f717c2e85a23e7210f6",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-24.03-LTS-SP1/everything/aarch64/Packages/kernel-devel-6.6.0-72.0.0.76.oe2403sp1.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-22.03-sp4-302",
+      "distro": "openEuler 22.03 LTS SP4",
+      "kernel_release": "5.10.0-302.0.0.205.oe2203sp4.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/5.10.0-302.0.0.205.oe2203sp4.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-22.03-sp4-302/kernel-devel-5.10.0-302.0.0.205.oe2203sp4.aarch64.rpm",
+          "format": "rpm",
+          "size": 14838593,
+          "sha256": "1e17b443cdb7f87bba52deac8832ebcc46c624109a8e530cfc3bebbf8219072a",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-22.03-LTS-SP4/update/aarch64/Packages/kernel-devel-5.10.0-302.0.0.205.oe2203sp4.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-22.03-sp4-216",
+      "distro": "openEuler 22.03 LTS SP4",
+      "kernel_release": "5.10.0-216.0.0.115.oe2203sp4.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/5.10.0-216.0.0.115.oe2203sp4.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-22.03-sp4-216/kernel-devel-5.10.0-216.0.0.115.oe2203sp4.aarch64.rpm",
+          "format": "rpm",
+          "size": 15259081,
+          "sha256": "a14d84fdcfaf3c964e19570ba0ed45c911b925a282b684a8614f28993de0dbc2",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-22.03-LTS-SP4/everything/aarch64/Packages/kernel-devel-5.10.0-216.0.0.115.oe2203sp4.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-22.03-sp4-64k-244",
+      "distro": "openEuler 22.03 LTS SP4 64K",
+      "kernel_release": "5.10.0-244.0.0.147.oe2203sp464kb.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/5.10.0-244.0.0.147.oe2203sp464kb.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-22.03-sp4-64k-244/kernel-devel-5.10.0-244.0.0.147.oe2203sp464kb.aarch64.rpm",
+          "format": "rpm",
+          "size": 15191457,
+          "sha256": "b8f85353a378a6d098c358c7d8ae42d3c29e0f8c0cfd91661c03f080bd755e7b",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-22.03-LTS-64kb/OS/aarch64/Packages/kernel-devel-5.10.0-244.0.0.147.oe2203sp464kb.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-22.03-sp1-136",
+      "distro": "openEuler 22.03 LTS SP1",
+      "kernel_release": "5.10.0-136.12.0.86.oe2203sp1.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/5.10.0-136.12.0.86.oe2203sp1.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-22.03-sp1-136/kernel-devel-5.10.0-136.12.0.86.oe2203sp1.aarch64.rpm",
+          "format": "rpm",
+          "size": 14371097,
+          "sha256": "6397ad7423a6c513473ac83761fd8bb465adbee93905880eede59cc22f00058f",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-22.03-LTS-SP1/everything/aarch64/Packages/kernel-devel-5.10.0-136.12.0.86.oe2203sp1.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "oe-22.03-lts-60",
+      "distro": "openEuler 22.03 LTS",
+      "kernel_release": "5.10.0-60.18.0.50.oe2203.aarch64",
+      "flavor": "openeuler",
+      "ksrc": "usr/src/kernels/5.10.0-60.18.0.50.oe2203.aarch64",
+      "packages": [
+        {
+          "path": "packages/oe-22.03-lts-60/kernel-devel-5.10.0-60.18.0.50.oe2203.aarch64.rpm",
+          "format": "rpm",
+          "size": 14623929,
+          "sha256": "9c6d6f912f681986b1f675c2a6ca775c368b114c09545680b2757f86fd0aca89",
+          "urls": [
+            "https://repo.openeuler.org/openEuler-22.03-LTS/everything/aarch64/Packages/kernel-devel-5.10.0-60.18.0.50.oe2203.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v11-32.12",
+      "distro": "Kylin V11",
+      "kernel_release": "6.6.0-32.12.v2505.ky11.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/6.6.0-32.12.v2505.ky11.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v11-32.12/kernel-devel-6.6.0-32.12.v2505.ky11.aarch64.rpm",
+          "format": "rpm",
+          "size": 18904545,
+          "sha256": "d0b48932cd4eac03f489e4702163ab0f9dace7cfc61ddfdf0194cad0f705529a",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V11/2503/os/adv/lic/updates/aarch64/Packages/kernel-devel-6.6.0-32.12.v2505.ky11.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v11-32.7",
+      "distro": "Kylin V11",
+      "kernel_release": "6.6.0-32.7.v2505.ky11.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/6.6.0-32.7.v2505.ky11.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v11-32.7/kernel-devel-6.6.0-32.7.v2505.ky11.aarch64.rpm",
+          "format": "rpm",
+          "size": 18824821,
+          "sha256": "54a59ffde58bdcc6435b2a17fa4a83fee83960a73b3867f4963d725adc610b12",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V11/2503/os/adv/lic/base/aarch64/Packages/kernel-devel-6.6.0-32.7.v2505.ky11.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v10-sp3-2403",
+      "distro": "Kylin V10 SP3 2403",
+      "kernel_release": "4.19.90-89.11.v2401.ky10.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/4.19.90-89.11.v2401.ky10.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v10-sp3-2403/kernel-devel-4.19.90-89.11.v2401.ky10.aarch64.rpm",
+          "format": "rpm",
+          "size": 15668896,
+          "sha256": "05d6671c23421a7da821082a361f1cd5c099bd026c495acbded2567d42b3aed0",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V10/V10SP3-2403/os/adv/lic/base/aarch64/Packages/kernel-devel-4.19.90-89.11.v2401.ky10.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v10-sp3-52.22",
+      "distro": "Kylin V10 SP3",
+      "kernel_release": "4.19.90-52.22.v2207.ky10.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/4.19.90-52.22.v2207.ky10.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v10-sp3-52.22/kernel-devel-4.19.90-52.22.v2207.ky10.aarch64.rpm",
+          "format": "rpm",
+          "size": 13314780,
+          "sha256": "07da84a07db07de8a659b9bd9c5b13ceafff93df3c7bf6cf005c05dbd65e226b",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V10/V10SP3/os/adv/lic/base/aarch64/Packages/kernel-devel-4.19.90-52.22.v2207.ky10.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v10-sp2-25.45",
+      "distro": "Kylin V10 SP2",
+      "kernel_release": "4.19.90-25.45.v2101.ky10.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/4.19.90-25.45.v2101.ky10.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v10-sp2-25.45/kernel-devel-4.19.90-25.45.v2101.ky10.aarch64.rpm",
+          "format": "rpm",
+          "size": 12460652,
+          "sha256": "4c6a169ed0985551d35bfe3c8ecf404100c8a8435a4314bca2605a3291bd69ec",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V10/V10SP2/os/adv/lic/updates/aarch64/Packages/kernel-devel-4.19.90-25.45.v2101.ky10.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v10-sp2-24.4",
+      "distro": "Kylin V10 SP2",
+      "kernel_release": "4.19.90-24.4.v2101.ky10.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/4.19.90-24.4.v2101.ky10.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v10-sp2-24.4/kernel-devel-4.19.90-24.4.v2101.ky10.aarch64.rpm",
+          "format": "rpm",
+          "size": 14316288,
+          "sha256": "35dac9afea6549ab683b8b2b06ed7135d7e47d29f11c18928a3f494234bf07ec",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V10/V10SP2/os/adv/lic/base/aarch64/Packages/kernel-devel-4.19.90-24.4.v2101.ky10.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "kylin-v10-gfb-25.10",
+      "distro": "Kylin V10 GFB",
+      "kernel_release": "4.19.90-25.10.v2101.ky10.aarch64",
+      "flavor": "kylin",
+      "ksrc": "usr/src/kernels/4.19.90-25.10.v2101.ky10.aarch64",
+      "packages": [
+        {
+          "path": "packages/kylin-v10-gfb-25.10/kernel-devel-4.19.90-25.10.v2101.ky10.aarch64.rpm",
+          "format": "rpm",
+          "size": 14463468,
+          "sha256": "d47f76304dca6d084a51e779324af1af0d0d0a6ca6c23facadb54cb9c66b7efd",
+          "urls": [
+            "https://update.cs2c.com.cn/NS/V10/V10SP2/os/adv/lic/updates/aarch64/Packages/kernel-devel-4.19.90-25.10.v2101.ky10.aarch64.rpm"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "ubuntu-22.04-5.15.0-118",
+      "distro": "Ubuntu 22.04",
+      "kernel_release": "5.15.0-118-generic",
+      "flavor": "ubuntu",
+      "ksrc": "usr/src/linux-headers-5.15.0-118-generic",
+      "packages": [
+        {
+          "path": "packages/ubuntu-22.04-5.15.0-118/linux-headers-5.15.0-118_5.15.0-118.128_all.deb",
+          "format": "deb",
+          "size": 12353058,
+          "sha256": "9505af454b1fbaccfe6d8ce5137f2b2d8c9726aa63f2b96315553f418ed7dd80",
+          "urls": [
+            "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-5.15.0-118_5.15.0-118.128_all.deb",
+            "https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-5.15.0-118_5.15.0-118.128_all.deb"
+          ]
+        },
+        {
+          "path": "packages/ubuntu-22.04-5.15.0-118/linux-headers-5.15.0-118-generic_5.15.0-118.128_arm64.deb",
+          "format": "deb",
+          "size": 2612832,
+          "sha256": "54f37becf31024b37c9b5330311977e4d0cc5b9700ea6d6eaff194e6acb6eca2",
+          "urls": [
+            "https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-5.15.0-118-generic_5.15.0-118.128_arm64.deb"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    },
+    {
+      "id": "ubuntu-22.04-5.15.0-25",
+      "distro": "Ubuntu 22.04",
+      "kernel_release": "5.15.0-25-generic",
+      "flavor": "ubuntu",
+      "ksrc": "usr/src/linux-headers-5.15.0-25-generic",
+      "packages": [
+        {
+          "path": "packages/ubuntu-22.04-5.15.0-25/linux-headers-5.15.0-25_5.15.0-25.25_all.deb",
+          "format": "deb",
+          "size": 12259802,
+          "sha256": "b8028ab914537e26eb597e74656c6bdfbb5f37a2e236f24ce0b5d4c09e7b7a7a",
+          "urls": [
+            "https://archive.ubuntu.com/ubuntu/pool/main/l/linux/linux-headers-5.15.0-25_5.15.0-25.25_all.deb",
+            "https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-5.15.0-25_5.15.0-25.25_all.deb"
+          ]
+        },
+        {
+          "path": "packages/ubuntu-22.04-5.15.0-25/linux-headers-5.15.0-25-generic_5.15.0-25.25_arm64.deb",
+          "format": "deb",
+          "size": 2564272,
+          "sha256": "4cee79430c73ebae73170ad49eb8fefe8f6a656fcd6cbf4da82b494fb35c3d63",
+          "urls": [
+            "https://launchpad.net/ubuntu/+archive/primary/+files/linux-headers-5.15.0-25-generic_5.15.0-25.25_arm64.deb"
+          ]
+        }
+      ],
+      "target_arch": "arm64"
+    }
+  ]
+}
