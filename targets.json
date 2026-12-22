@@ -1,9 +1,15 @@
 {
   "schema": 1,
-  "xds": {
-    "path": "xds-nvme-pt",
-    "url": "https://github.com/infer-os/XDS_nvme_pt.git",
-    "commit": "31e45a449c2b1032a6b8400baa8b641a2f6a395f"
+  "source": {
+    "path": "olk-26.09",
+    "repo": "https://atomgit.com/openeuler/kernel.git",
+    "branch": "openEuler-26.09",
+    "paths": [
+      "drivers/nds",
+      "include/uapi/linux/nds_p2p.h",
+      "tools/include/uapi/linux/nds_p2p.h",
+      "tools/lib/nds"
+    ]
   },
   "targets": [
     {

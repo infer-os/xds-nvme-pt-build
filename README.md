@@ -4,8 +4,8 @@
 
 不同内核版本要求模块的版本信息、配置和符号信息匹配，所以不能只编译一个
 `p2p_dev.ko` 给所有机器使用。本仓库把每个目标内核需要的内核包地址、
-校验值和构建参数，以及所有目标共用的驱动源码 commit，记录在
-`targets.json` 中。运行 `build.sh` 即可完成下载、校验、解包、编译和产物检查。
+校验值和构建参数，以及所有目标共用的 OLK-26.09 NDS 源码路径信息，
+记录在 `targets.json` 中。运行 `build.sh` 即可完成下载、校验、解包、编译和产物检查。
 
 ## 快速使用
 
@@ -21,7 +21,7 @@
 # 构建多个目标
 ./build.sh --target_id oe-22.03-sp4-216 --target_id kylin-v10-sp2-25.45
 
-# 同时生成测试模块：CRC 版 p2p_dev-crc.ko 和模拟 CMB 的 stub.ko
+# 同时生成测试模块：CRC 版 p2p_dev-crc.ko
 ./build.sh --test --target_id oe-22.03-sp4-216
 
 # 指定 make 并行数；默认是 CPU 核数的一半，最少 4
@@ -38,7 +38,7 @@ ko/<target-id>/p2p_dev.ko
 ```
 
 每个目标目录只放正常使用的 `p2p_dev.ko`。`--test` 生成的
-`p2p_dev-crc.ko` 和 `stub.ko` 放在单独的：
+`p2p_dev-crc.ko` 放在单独的：
 
 ```text
 ko_test/<target-id>/
@@ -49,9 +49,8 @@ ko_test/<target-id>/
 | 文件 | 作用 |
 |---|---|
 | `build.sh` | 唯一的构建脚本，负责检查环境、下载校验、解包和编译 |
-| `targets.json` | 目标清单，记录每个目标的发行版、内核版本、包地址和构建参数 |
-| `.gitmodules` | 声明 `xds-nvme-pt` submodule 的仓库地址 |
-| `xds-nvme-pt/` | XDS 驱动源码 submodule，固定到指定 commit |
+| `targets.json` | 目标清单和 OLK-26.09 NDS 源码路径信息 |
+| `olk-26.09/` | 指向 OLK-26.09 的 sparse submodule，只检出 NDS 相关路径 |
 | `.gitignore` | 忽略本地缓存和生成目录 |
 | `README.md` | 使用说明和原理说明 |
 
@@ -61,10 +60,10 @@ ko_test/<target-id>/
 |---|---|---|
 | `packages/` | 下载的 `kernel-devel` RPM 和 Ubuntu headers deb 缓存 | 可以，脚本会重新下载 |
 | `work/kernel_tree/<target-id>/` | 解包后的发行版内核包内容 | 可以，脚本会重新解包 |
-| `work/driver_build/<target-id>/` | 导出的 XDS 驱动源码和编译生成的 `.o` 文件 | 可以，脚本会重新导出 |
+| `work/driver_build/<target-id>/` | 从 submodule 导出的 OLK NDS 源码、模块编译入口和编译生成的 `.o` 文件 | 可以，脚本会重新导出 |
 | `work/logs/<target-id>.log` | 该目标 `make` 的完整输出 | 可以，下次构建会重写 |
-| `ko/<target-id>/p2p_dev.ko` | 最终给客户使用的正常模块 | 可以，重新编译即可 |
-| `ko_test/<target-id>/` | 仅 `--test` 生成的 `p2p_dev-crc.ko` 和 `stub.ko` 测试模块 | 可以，不影响正常产物 |
+| `ko/<target-id>/p2p_dev.ko` | 最终使用的正常模块 | 可以，重新编译即可 |
+| `ko_test/<target-id>/` | 仅 `--test` 生成的 `p2p_dev-crc.ko` 测试模块 | 可以，不影响正常产物 |
 
 ## 原理
 
@@ -130,8 +129,9 @@ Ubuntu 没有 RPM，所以每个 Ubuntu 目标需要两个 deb：
 
 ### 3. 编译命令做了什么
 
-脚本先把固定 commit 的驱动源码导出到 `work/driver_build/<target-id>/`，
-然后调用内核的 kbuild：
+脚本先更新 `olk-26.09/` sparse submodule，再导出所需路径到
+`work/driver_build/<target-id>/`，生成外部模块编译用的 `Makefile`，然后
+调用内核的 kbuild：
 
 ```bash
 make -C <KSRC> M=<驱动源码目录> \
@@ -146,7 +146,12 @@ make -C <KSRC> M=<驱动源码目录> \
 - `ARCH`：目标架构；
 - `CROSS_COMPILE`：交叉编译器前缀，只有在需要交叉编译时才设置；
 - `KERNEL_FLAVOR`：选择驱动里的 `compat_*.h` 兼容头；
-- `p2p_dev.ko`：只编译正常模块，不编译测试用的 `stub.ko` 和 CRC 版本。
+- `p2p_dev.ko`：只编译正常模块，不编译测试用的 CRC 版本。
+
+OLK 的驱动源码位于 `drivers/nds/`，UAPI 头位于
+`include/uapi/linux/nds_p2p.h`。`export_src()` 生成的 `Makefile` 通过 `-I`
+把导出的源码目录里的 UAPI 目录加入头文件搜索路径，并把 `drivers/nds/` 下的
+源文件组合成 `p2p_dev.ko`。
 
 编译完成后，脚本用 `modinfo` 检查模块名和 `vermagic`，确认内核版本和架构
 都匹配，再把模块复制到 `ko/<target-id>/p2p_dev.ko`。
@@ -170,39 +175,56 @@ scripts/mod/modpost
 脚本会自动检查这些条件并尝试常见路径。如果主机架构和目标架构相同，例如
 x86_64 主机编译 x86_64 目标，就不需要交叉编译器、qemu 和 sysroot。
 
-### 5. submodule 是什么
+### 5. 为什么只拉取 NDS 相关源码
 
-`xds-nvme-pt` 是一个独立的 git 仓库。父仓库的 `.gitmodules` 记录了它的
-地址，父仓库本身只保存一个指向具体 commit 的指针，不保存驱动源码文件。
+编译 `p2p_dev.ko` 只需要 NDS 驱动、UAPI 头文件和用户态库这些路径，不需要
+OLK-26.09 的其余内核源码，也不需要完整的提交历史。OLK-26.09 是完整内核
+仓库，直接 clone 或 checkout 整个 submodule 会下载完整仓库历史和整个
+工作区，占用大量网络和磁盘空间。因此构建仓使用指向
+`https://atomgit.com/openeuler/kernel.git` 的 sparse submodule，并通过
+`targets.json` 的 `source.paths` 配置 sparse-checkout，只检出 NDS 相关
+路径。
 
-克隆父仓库后不需要手动初始化 submodule。运行 `./build.sh` 时，如果发现
-`xds-nvme-pt` 还没有检出，脚本会自动执行：
+`.gitmodules` 声明 submodule 的地址是
+`https://atomgit.com/openeuler/kernel.git`，目标分支是
+`openEuler-26.09`，并设置：
 
-```bash
-git submodule update --init --recursive -- xds-nvme-pt
+- `shallow = true`：使用 submodule 相关命令时按浅克隆处理；
+- `update = none`：直接执行 `git submodule update` 时跳过该 submodule，
+  避免拉取整套内核。
+
+构建时 `build.sh` 自动完成 submodule 初始化或更新：
+
+1. 如果 `olk-26.09/` 不存在，使用 partial clone 初始化 submodule；
+2. 按 `targets.json` 的 `source.paths` 配置 `git sparse-checkout`；
+3. 执行 `git fetch --depth 1 --filter=blob:none origin openEuler-26.09`：
+   `--depth 1` 只取该分支最新 commit，`--filter=blob:none` 只取 commit 和
+   目录树（tree）元数据，不下载文件 blob；
+4. 检出该 commit 时，Git 按 sparse-checkout 规则只检出 `source.paths`
+   中的路径，并按需拉取这些路径对应的文件 blob；同时强制丢弃本地修改、
+   清理未跟踪文件，最后由 `build.sh` 复制这些路径到构建目录。
+
+每次构建都会按上述步骤获取一次 `openEuler-26.09` 最新 commit，不需要额外
+的同步脚本，也不需要在 `targets.json` 中固定 commit。`targets.json` 的
+`source` 字段记录路径、分支和过滤目录：
+
+```json
+"source": {
+  "path": "olk-26.09",
+  "repo": "https://atomgit.com/openeuler/kernel.git",
+  "branch": "openEuler-26.09",
+  "paths": ["drivers/nds", "include/uapi/linux/nds_p2p.h",
+            "tools/include/uapi/linux/nds_p2p.h", "tools/lib/nds"]
+}
 ```
 
-其中 `--init` 用于首次初始化，`--recursive` 用于同时初始化 submodule
-内部可能嵌套的 submodule。如果需要的 commit 不在本地，脚本会自动执行
-`git -C xds-nvme-pt fetch origin`。
+导出源码时直接复制 sparse checkout 中的 `source.paths` 路径到
+`work/driver_build/<target-id>/`，并生成外部模块编译用的 `Makefile`。
+导出过程不会触发 git 懒加载其他内核文件，`olk-26.09/` 工作区保持为最新
+OLK commit。
 
-构建时脚本用：
-
-```bash
-git archive <commit> | tar -xf - -C <目标目录>
-```
-
-导出指定 commit 的源码。它不会使用工作区里未提交的修改，也不会切换分支，
-所以每次构建使用的都是 `targets.json` 中固定的驱动版本。
-
-当前固定 commit：
-
-```text
-31e45a449c2b1032a6b8400baa8b641a2f6a395f
-```
-
-更新驱动时，需要同时更新 submodule 指针和 `targets.json` 的 `xds.commit`。
-临时测试其他 commit 可以设置 `XDS_COMMIT=<commit>`。
+`tools/lib/nds/` 保存了 OLK 里的用户态库源码；本仓库的 `build.sh` 仍然只
+构建 `p2p_dev.ko` 和 `p2p_dev-crc.ko`。
 
 ### 6. 包下载和校验
 
@@ -225,38 +247,21 @@ PACKAGE_MIRROR_URL=https://example.com/packages \
 	./build.sh
 ```
 
-### 7. 测试模块 `p2p_dev-crc.ko` 和 `stub.ko` 是干什么的
+### 7. 测试模块 `p2p_dev-crc.ko` 是干什么的
 
-正常运行只需要 `p2p_dev.ko`。`--test` 会额外构建两个测试用模块，放在
-`ko_test/<target-id>/`，不会放进 `ko/<target-id>/`。
-
-#### `p2p_dev-crc.ko`
+正常运行只需要 `p2p_dev.ko`。`--test` 会额外构建 CRC 测试模块，放在
+`ko_test/<target-id>/p2p_dev-crc.ko`，不会放进 `ko/<target-id>/`。
 
 它是用额外编译参数 `KCFLAGS=-DCALC_CRC32` 重新编译出来的 `p2p_dev.ko` 副本。
-
 开启 `CALC_CRC32` 后，驱动会在读写数据时计算 CRC32，供测试程序核对数据
-是否完整。因为会增加额外计算，影响性能，所以不用于客户正常环境，只用于
+是否完整。因为会增加额外计算，影响性能，所以不用于正常环境，只用于
 读写和回读校验测试。
 
-#### `stub.ko`
-
-它是测试用的辅助模块，用来模拟 NVMe CMB 对应的设备内存，不需要真实硬件
-CMB 也能测试驱动的 VA 到 PA 映射逻辑。
-
-加载时可以通过模块参数指定：
-
-- `base_pa`：模拟的 CMB 物理起始地址；
-- `max_pages`：模拟窗口大小，单位是 4 KiB 页。
-
-它导出 `hal_kernel_p2p_get_pages` 和 `hal_kernel_p2p_put_pages`，提供一个
-按 2 MiB 对齐的物理页表，并提供 `get_pa_calls`、`put_pa_calls` 计数器，
-供测试程序检查驱动的调用行为。
-
-默认模式不构建这两个模块，客户输出目录里只有正常的 `p2p_dev.ko`。
+默认模式不构建它，正常输出目录里只有 `p2p_dev.ko`。
 
 ## 主机依赖
 
-主机需要：
+构建和同步源码需要：
 
 ```text
 jq
@@ -291,7 +296,6 @@ aarch64 sysroot
 | `HOSTCFLAGS` | host 编译参数，默认 `-fcommon` |
 | `QEMU_LD_PREFIX` | 跨架构时使用的 sysroot |
 | `PACKAGE_MIRROR_URL` | 包镜像目录 |
-| `XDS_COMMIT` | 临时指定驱动 commit |
 
 ## 目标列表
 

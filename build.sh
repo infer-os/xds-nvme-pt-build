@@ -156,8 +156,8 @@ check_required_tools()
 {
 	local tool
 
-	# Tools used by package download, extraction and kbuild.
-	for tool in jq curl sha256sum make modinfo git tar zstd ar rpm2cpio cpio; do
+	# Tools used by source export, package download, extraction and kbuild.
+	for tool in jq curl git sha256sum make modinfo tar zstd ar rpm2cpio cpio; do
 		require_tool "$tool"
 	done
 	[ -f "$MANIFEST" ] || die "missing target list: $MANIFEST"
@@ -209,41 +209,63 @@ setup_host_build()
 	fi
 }
 
-setup_submodule()
+setup_source()
 {
-	local XDS_REL XDS_PIN
+	local source_rel source_url source_branch source_path source_path_count
+	local -a sparse_patterns=()
 
-	XDS_REL=$(jq -r '.xds.path' "$MANIFEST")
-	XDS_PIN=$(jq -r '.xds.commit' "$MANIFEST")
-	XDS_DIR="$REPO_ROOT/$XDS_REL"
-	# Use the pinned commit unless the caller explicitly overrides it.
-	XDS_COMMIT_USE=${XDS_COMMIT:-$XDS_PIN}
+	source_rel=$(jq -r '.source.path' "$MANIFEST")
+	source_url=$(jq -r '.source.repo' "$MANIFEST")
+	source_branch=$(jq -r '.source.branch' "$MANIFEST")
+	[ -n "$source_rel" ] && [ "$source_rel" != null ] ||
+		die "missing source.path in $MANIFEST"
+	[ -n "$source_url" ] && [ "$source_url" != null ] ||
+		die "missing source.repo in $MANIFEST"
+	[ -n "$source_branch" ] && [ "$source_branch" != null ] ||
+		die "missing source.branch in $MANIFEST"
+	SOURCE_DIR="$REPO_ROOT/$source_rel"
+	source_path_count=$(jq -r '.source.paths | length' "$MANIFEST")
+	mapfile -t SOURCE_PATHS < <(jq -r '.source.paths[]' "$MANIFEST")
+	[ "${#SOURCE_PATHS[@]}" -eq "$source_path_count" ] ||
+		die "source.paths count mismatch in $MANIFEST"
 
-	# Initialize the submodule automatically when it is not checked out.
-	# Check XDS_DIR/.git because git -C on an empty directory uses the parent repo.
-	if [ ! -e "$XDS_DIR/.git" ]; then
-		log "initializing submodule: $XDS_REL"
-		git -C "$REPO_ROOT" submodule update --init --recursive -- "$XDS_REL" ||
-			die "failed to initialize submodule $XDS_REL"
+	# Initialize the submodule as a shallow partial clone with sparse paths.
+	if [ ! -e "$SOURCE_DIR/.git" ]; then
+		if [ -d "$SOURCE_DIR" ] &&
+		   [ -n "$(ls -A "$SOURCE_DIR" 2>/dev/null)" ]; then
+			log "source directory $source_rel is not a git checkout, removing it"
+			rm -rf -- "$SOURCE_DIR"
+		fi
+		mkdir -p "$SOURCE_DIR" "$REPO_ROOT/.git/modules"
+		git -C "$REPO_ROOT" submodule init -- "$source_rel" >/dev/null 2>&1 ||
+			die "failed to register submodule $source_rel"
+		git init -q --separate-git-dir="$REPO_ROOT/.git/modules/$source_rel" "$SOURCE_DIR"
+		git -C "$SOURCE_DIR" sparse-checkout init --no-cone
 	fi
-	[ -e "$XDS_DIR/.git" ] ||
-		die "submodule $XDS_REL is not initialized"
 
-	# Fetch once if the requested commit is not available locally.
-	if ! git -C "$XDS_DIR" cat-file -e "$XDS_COMMIT_USE^{commit}" 2>/dev/null; then
-		log "fetching XDS commit: $XDS_COMMIT_USE"
-		git -C "$XDS_DIR" fetch origin ||
-			die "failed to fetch XDS submodule commit $XDS_COMMIT_USE"
+	if git -C "$SOURCE_DIR" remote get-url origin >/dev/null 2>&1; then
+		git -C "$SOURCE_DIR" remote set-url origin "$source_url"
+	else
+		git -C "$SOURCE_DIR" remote add origin "$source_url"
 	fi
-	git -C "$XDS_DIR" cat-file -e "$XDS_COMMIT_USE^{commit}" 2>/dev/null ||
-		die "XDS commit not found in submodule: $XDS_COMMIT_USE"
+	for source_path in "${SOURCE_PATHS[@]}"; do
+		sparse_patterns+=("/$source_path")
+	done
+	git -C "$SOURCE_DIR" sparse-checkout set --no-cone "${sparse_patterns[@]}"
 
-	# Without an override, check out the pinned commit if HEAD differs.
-	if [ -z "${XDS_COMMIT:-}" ] &&
-	   [ "$(git -C "$XDS_DIR" rev-parse HEAD)" != "$XDS_PIN" ]; then
-		git -C "$XDS_DIR" checkout --detach "$XDS_PIN" >/dev/null 2>&1 ||
-			die "failed to check out pinned XDS commit $XDS_PIN; check submodule local changes"
-	fi
+	log "fetching source: $source_rel ($source_branch)"
+	git -C "$SOURCE_DIR" fetch --depth 1 --filter=blob:none origin \
+		"$source_branch" ||
+		die "failed to fetch OLK branch $source_branch"
+	git -C "$SOURCE_DIR" checkout --detach --force --quiet FETCH_HEAD ||
+		die "failed to check out OLK branch $source_branch"
+	git -C "$SOURCE_DIR" clean -ffdxq ||
+		die "failed to clean OLK source"
+
+	for source_path in "${SOURCE_PATHS[@]}"; do
+		[ -e "$SOURCE_DIR/$source_path" ] ||
+			die "missing source path in sparse checkout: $source_path"
+	done
 }
 
 setup_target_build()
@@ -521,12 +543,42 @@ extract_target()
 
 export_src()
 {
-	# Export the pinned commit, ignoring local working tree changes.
-	local dest=$1
+	# Copy the sparse OLK paths and generate the external-module Makefile.
+	local dest=$1 source_path
 
 	rm -rf -- "$dest"
 	mkdir -p "$dest"
-	git -C "$XDS_DIR" archive "$XDS_COMMIT_USE" | tar -xf - -C "$dest"
+	for source_path in "${SOURCE_PATHS[@]}"; do
+		[ -e "$SOURCE_DIR/$source_path" ] ||
+			die "missing source path in sparse checkout: $source_path"
+	done
+	tar -C "$SOURCE_DIR" -cf - -- "${SOURCE_PATHS[@]}" |
+		tar -xf - -C "$dest" ||
+		die "failed to export OLK source"
+
+	cat > "$dest/Makefile" <<'MKEOF'
+KERNEL_FLAVOR ?= vanilla
+export KERNEL_FLAVOR
+
+ifeq ($(KERNEL_FLAVOR),vanilla)
+else ifeq ($(KERNEL_FLAVOR),velinux)
+ccflags-y += -DP2P_COMPAT_VELINUX
+else ifeq ($(KERNEL_FLAVOR),ubuntu)
+ccflags-y += -DP2P_COMPAT_UBUNTU
+else ifeq ($(KERNEL_FLAVOR),openeuler)
+ccflags-y += -DP2P_COMPAT_OPENEULER
+else ifeq ($(KERNEL_FLAVOR),kylin)
+ccflags-y += -DP2P_COMPAT_KYLIN
+else
+$(error unknown KERNEL_FLAVOR "$(KERNEL_FLAVOR)", expected vanilla, velinux, ubuntu, openeuler or kylin)
+endif
+
+ccflags-y += -I$(src)/include/uapi -I$(src)/drivers/nds
+
+obj-m := p2p_dev.o
+p2p_dev-y := drivers/nds/dev.o drivers/nds/topo.o \
+	drivers/nds/debugfs.o drivers/nds/mem.o
+MKEOF
 }
 
 run_build()
@@ -546,8 +598,7 @@ build_target()
 {
 	local id=$1 test_mode=$2
 	local distro kernel_release flavor target_arch ksrc
-	local ko_dir test_ko_dir driver_dir driver_log crc_dir
-	local stub_log crc_log
+	local ko_dir test_ko_dir driver_dir driver_log crc_dir crc_log
 	local module_name vermagic vermagic_release
 
 	distro=$(target_field "$id" distro)
@@ -565,7 +616,6 @@ build_target()
 	driver_dir="$WORK_ROOT/driver_build/$id"
 	driver_log="$WORK_ROOT/logs/$id.log"
 	crc_dir="$WORK_ROOT/driver_build/$id-crc"
-	stub_log="$WORK_ROOT/logs/$id-stub.log"
 	crc_log="$WORK_ROOT/logs/$id-crc.log"
 	# Rebuild from scratch so stale modules never remain in the output.
 	rm -rf -- "$ko_dir"
@@ -613,10 +663,6 @@ build_target()
 	# Keep test-only modules out of the normal customer output directory.
 	if [ "$test_mode" -eq 1 ]; then
 		mkdir -p "$test_ko_dir"
-		run_build "$id" "$ksrc" "$driver_dir" "$stub_log" stub.ko
-		[ -f "$driver_dir/stub.ko" ] || die "stub.ko was not produced for $id"
-		cp -- "$driver_dir/stub.ko" "$test_ko_dir/stub.ko"
-
 		export_src "$crc_dir"
 		run_build "$id" "$ksrc" "$crc_dir" "$crc_log" \
 			p2p_dev.ko "KCFLAGS=-DCALC_CRC32"
@@ -627,7 +673,7 @@ build_target()
 	log "built $id: $distro ($kernel_release)"
 	log "  output: $ko_dir/p2p_dev.ko"
 	if [ "$test_mode" -eq 1 ]; then
-		log "  test artifacts: $test_ko_dir/{p2p_dev-crc.ko,stub.ko}"
+		log "  test artifacts: $test_ko_dir/p2p_dev-crc.ko"
 	fi
 }
 
@@ -635,7 +681,7 @@ usage()
 {
 	cat <<EOF
 Usage: ./build.sh [--test] [--jobs N] [--target_id ID]...
-  --test          also build p2p_dev-crc.ko and stub.ko under ko_test/
+  --test          also build p2p_dev-crc.ko under ko_test/
   --jobs N        make parallelism per target, default half of CPU cores, min 4
   --target_id ID  build only this target; repeat for multiple targets
   no --target_id  build all targets listed in targets.json
@@ -679,7 +725,7 @@ done
 
 check_required_tools
 setup_host_build
-setup_submodule
+setup_source
 
 # No --target_id means build every target in targets.json.
 if [ "${#targets[@]}" -eq 0 ]; then
